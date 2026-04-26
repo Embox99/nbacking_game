@@ -1,23 +1,28 @@
-# Dual N-Back
+# Dual / Triple / Quad N-Back
 
-A full-stack Dual N-Back brain training app built with React, TypeScript, Vite, Tailwind CSS, Node/Express, and MongoDB.
+A full-stack brain training app built with React, TypeScript, Vite, Tailwind CSS, Node/Express, and MongoDB. Features JWT authentication, session history, multiple game modes with audio, color, and shape stimuli, dual voice packs, and a responsive dark/light UI.
+
+## Preview
+
+![Desktop](./docs/nbacking-game.png)
 
 ## Stack
 
-- **Frontend**: React 18, TypeScript, Vite, Tailwind CSS, React Router v6
-- **Backend**: Node.js, Express, TypeScript, MongoDB, Mongoose
-- **Auth**: JWT (stored in localStorage)
+- **Frontend** — React 18, TypeScript, Vite, Tailwind CSS, React Router v6
+- **Backend** — Node.js, Express, TypeScript, MongoDB, Mongoose
+- **Auth** — JWT stored in localStorage
 
 ## Project Structure
 
 ```
 dual-nback/
 ├── client/                  # React frontend
+│   ├── public/audio/        # Voice packs (corsica/, regular/)
 │   └── src/
 │       ├── api/             # Axios instance + API calls
 │       ├── components/      # Grid, LetterDisplay, ResponseButtons, etc.
-│       ├── context/         # AuthContext (JWT auth state)
-│       ├── hooks/           # useGame (core game logic)
+│       ├── context/         # AuthContext, ThemeContext
+│       ├── hooks/           # useGame, useAudio
 │       ├── pages/           # LoginPage, RegisterPage, GamePage, StatsPage
 │       └── types/           # Shared TypeScript interfaces
 └── server/                  # Express backend
@@ -45,19 +50,19 @@ npm run install:all
 
 ### 2. Configure the server
 
+Create `server/.env` based on `server/.env.example`:
+
 ```bash
 cp server/.env.example server/.env
 ```
 
-Edit `server/.env`:
-
-```env
-PORT=5000
-MONGODB_URI=mongodb://localhost:27017/dual-nback
-JWT_SECRET=change_this_to_a_long_random_string
-JWT_EXPIRES_IN=7d
-CLIENT_URL=http://localhost:5173
-```
+| Variable | Description |
+|----------|-------------|
+| `PORT` | Port the Express server listens on (default `5000`) |
+| `MONGODB_URI` | MongoDB connection string — local or Atlas |
+| `JWT_SECRET` | Long random string used to sign tokens — **keep this secret** |
+| `JWT_EXPIRES_IN` | Token expiry duration, e.g. `7d` |
+| `CLIENT_URL` | Frontend URL for CORS, e.g. `http://localhost:5173` |
 
 ### 3. Run in development
 
@@ -65,54 +70,18 @@ CLIENT_URL=http://localhost:5173
 npm run dev
 ```
 
-This starts both the Express server (port 5000) and the Vite dev server (port 5173) concurrently.
-
+Starts both the Express server (port 5000) and the Vite dev server (port 5173) concurrently.
 Open [http://localhost:5173](http://localhost:5173).
 
-### 4. Build for production
+## Game Modes
 
-```bash
-# Build client
-cd client && npm run build
+| Mode | Modalities | Keys |
+|------|-----------|------|
+| **Dual N-Back** | Position + Audio | A, L |
+| **Triple N-Back** | Position + Audio + Color | A, L, D |
+| **Quad N-Back** | Position + Audio + Color + Shape | A, L, D, F |
 
-# Build server
-cd ../server && npm run build
-
-# Start server (serves API; deploy client/dist separately or via Express static)
-cd server && npm start
-```
-
-## API Reference
-
-### Auth
-
-| Method | Endpoint | Body | Auth |
-|--------|----------|------|------|
-| POST | `/api/auth/register` | `{ username, email, password }` | — |
-| POST | `/api/auth/login` | `{ email, password }` | — |
-| GET | `/api/auth/me` | — | Bearer token |
-
-### Sessions
-
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| POST | `/api/sessions` | Save a completed game session | Required |
-| GET | `/api/sessions?page=1&limit=20` | Paginated session history | Required |
-
-### Stats
-
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| GET | `/api/stats` | Aggregated stats (avg score, best, highest N, trend) | Required |
-
-## Gameplay
-
-- A position lights up on the 3×3 grid and a letter is spoken each trial
-- Press **[A]** or the Position button if the grid position matches N trials ago
-- Press **[L]** or the Audio button if the spoken letter matches N trials ago
-- Do nothing if neither matches
-- Adjust N level and trial count before starting
-- Sessions are saved automatically after each game
+Press **S** to start or stop a session. N level and trial count are adjustable before each session. Sessions are saved automatically when logged in.
 
 ## Scoring
 
@@ -121,10 +90,28 @@ cd server && npm start
 - **False alarm** — responded when there was no match
 - Score = `hits / (hits + false alarms)` per modality, averaged for overall
 
-## Suggested N Progression
-
-| Score | Action |
-|-------|--------|
+| Score | Recommendation |
+|-------|----------------|
 | ≥ 80% | Increase N |
 | 55–79% | Stay at current N |
 | < 55% | Consider decreasing N |
+
+## API Reference
+
+### Auth
+| Method | Endpoint | Body | Auth |
+|--------|----------|------|------|
+| POST | `/api/auth/register` | `{ username, email, password }` | — |
+| POST | `/api/auth/login` | `{ email, password }` | — |
+| GET | `/api/auth/me` | — | Bearer token |
+
+### Sessions
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| POST | `/api/sessions` | Save a completed session | Required |
+| GET | `/api/sessions?page=1&limit=20` | Paginated session history | Required |
+
+### Stats
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| GET | `/api/stats` | Aggregated stats (avg score, best, highest N) | Required |
