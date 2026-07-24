@@ -11,6 +11,7 @@ A full-stack brain training app built with React, TypeScript, Vite, Tailwind CSS
 - **Frontend** — React 18, TypeScript, Vite, Tailwind CSS, React Router v6
 - **Backend** — Node.js, Express, TypeScript, MongoDB, Mongoose
 - **Auth** — JWT stored in localStorage
+- **Security** — bcrypt password hashing, Helmet headers, rate-limited auth endpoints, server-side input validation
 
 ## Project Structure
 
@@ -60,7 +61,7 @@ cp server/.env.example server/.env
 |----------|-------------|
 | `PORT` | Port the Express server listens on (default `5000`) |
 | `MONGODB_URI` | MongoDB connection string — local or Atlas |
-| `JWT_SECRET` | Long random string used to sign tokens — **keep this secret** |
+| `JWT_SECRET` | Long random string used to sign tokens — **required**; the server refuses to start without it |
 | `JWT_EXPIRES_IN` | Token expiry duration, e.g. `7d` |
 | `CLIENT_URL` | Frontend URL for CORS, e.g. `http://localhost:5173` |
 
@@ -88,7 +89,9 @@ Press **S** to start or stop a session. N level and trial count are adjustable b
 - **Hit** — correctly identified a match
 - **Miss** — failed to respond to a match
 - **False alarm** — responded when there was no match
-- Score = `hits / (hits + false alarms)` per modality, averaged for overall
+- Score = `hits / (hits + misses + false alarms)` per modality, averaged across the active modalities for overall
+- A modality with no matches and no false alarms counts as 100% (perfect abstention)
+- Scores are recomputed and validated on the server from the raw hit/miss/false-alarm counters — the client cannot submit an inflated result
 
 | Score | Recommendation |
 |-------|----------------|
