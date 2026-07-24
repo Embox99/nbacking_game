@@ -192,10 +192,15 @@ export function useGame(
     const overall = Math.round((posP + audP + (mode !== 'dual' ? colP : 0) + (mode === 'quad' ? shpP : 0)) / modalities);
     const duration = Math.round((Date.now() - startTimeRef.current) / 1000);
     const payload: SessionPayload = {
-      nLevel, totalTrials,
-      positionScore: posP, audioScore: audP, overallScore: overall,
+      mode, nLevel, totalTrials,
+      positionScore: posP, audioScore: audP,
+      colorScore: mode !== 'dual' ? colP : 0,
+      shapeScore: mode === 'quad' ? shpP : 0,
+      overallScore: overall,
       positionHits: ps.hits, positionMisses: ps.misses, positionFalseAlarms: ps.falseAlarms,
       audioHits: as.hits, audioMisses: as.misses, audioFalseAlarms: as.falseAlarms,
+      colorHits: cs.hits, colorMisses: cs.misses, colorFalseAlarms: cs.falseAlarms,
+      shapeHits: ss.hits, shapeMisses: ss.misses, shapeFalseAlarms: ss.falseAlarms,
       durationSeconds: duration,
     };
     setFinalPayload(payload);

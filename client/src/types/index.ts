@@ -9,12 +9,17 @@ export interface AuthResponse {
   user: User;
 }
 
+export type GameModeName = 'dual' | 'triple' | 'quad';
+
 export interface Session {
   _id: string;
+  mode: GameModeName;
   nLevel: number;
   totalTrials: number;
   positionScore: number;
   audioScore: number;
+  colorScore: number;
+  shapeScore: number;
   overallScore: number;
   positionHits: number;
   positionMisses: number;
@@ -22,15 +27,24 @@ export interface Session {
   audioHits: number;
   audioMisses: number;
   audioFalseAlarms: number;
+  colorHits: number;
+  colorMisses: number;
+  colorFalseAlarms: number;
+  shapeHits: number;
+  shapeMisses: number;
+  shapeFalseAlarms: number;
   durationSeconds: number;
   createdAt: string;
 }
 
 export interface SessionPayload {
+  mode: GameModeName;
   nLevel: number;
   totalTrials: number;
   positionScore: number;
   audioScore: number;
+  colorScore: number;
+  shapeScore: number;
   overallScore: number;
   positionHits: number;
   positionMisses: number;
@@ -38,6 +52,12 @@ export interface SessionPayload {
   audioHits: number;
   audioMisses: number;
   audioFalseAlarms: number;
+  colorHits: number;
+  colorMisses: number;
+  colorFalseAlarms: number;
+  shapeHits: number;
+  shapeMisses: number;
+  shapeFalseAlarms: number;
   durationSeconds: number;
 }
 
@@ -46,6 +66,8 @@ export interface Stats {
   avgOverall: number;
   avgPosition: number;
   avgAudio: number;
+  avgColor: number;
+  avgShape: number;
   bestScore: number;
   highestN: number;
   recentTrend: { overallScore: number; nLevel: number; createdAt: string }[];

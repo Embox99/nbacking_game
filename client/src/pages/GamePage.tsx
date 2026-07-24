@@ -56,7 +56,10 @@ function SessionStatsPanel({
             <p className="text-xs uppercase tracking-widest" style={{ color: 'var(--text-dim)' }}>Session results</p>
             <div className="flex flex-col gap-1.5">
                 <Row label="N level" val={nLevel} />
-                <Row label="Mode" />
+                <div className="flex justify-between items-center">
+                    <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>Mode</span>
+                    <span className="text-sm font-medium capitalize" style={{ color: 'var(--text-primary)' }}>{mode}</span>
+                </div>
                 {modalities.map(({ label, pct, score }, i) => (
                     <div key={label} className="flex flex-col gap-1">
                         {i > 0 && <Div />}

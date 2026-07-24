@@ -45,14 +45,16 @@ export default function StatsPage() {
           Your Stats
         </h1>
 
-        <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
+        <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
           {[
             { label: 'Sessions', value: stats.total, color: 'var(--text-primary)' },
             { label: 'Best', value: `${stats.bestScore}%`, color: scoreColor(stats.bestScore) },
             { label: 'Avg Overall', value: `${stats.avgOverall}%`, color: scoreColor(stats.avgOverall) },
+            { label: 'Highest N', value: stats.highestN, color: 'var(--accent)' },
             { label: 'Avg Position', value: `${stats.avgPosition}%`, color: scoreColor(stats.avgPosition) },
             { label: 'Avg Audio', value: `${stats.avgAudio}%`, color: scoreColor(stats.avgAudio) },
-            { label: 'Highest N', value: stats.highestN, color: 'var(--accent)' },
+            { label: 'Avg Color', value: `${stats.avgColor}%`, color: scoreColor(stats.avgColor) },
+            { label: 'Avg Shape', value: `${stats.avgShape}%`, color: scoreColor(stats.avgShape) },
           ].map(({ label, value, color }) => (
               <div key={label} className="stat-card col-span-1">
                 <span className="text-xl font-medium" style={{ color }}>{value}</span>
@@ -73,9 +75,12 @@ export default function StatsPage() {
                   style={{ borderBottom: '1px solid var(--border)', color: 'var(--text-dim)', background: 'var(--bg-surface)' }}
               >
                 <th className="text-left px-4 py-2.5 font-medium">Date</th>
+                <th className="text-center px-3 py-2.5 font-medium">Mode</th>
                 <th className="text-center px-3 py-2.5 font-medium">N</th>
                 <th className="text-center px-3 py-2.5 font-medium">Pos</th>
                 <th className="text-center px-3 py-2.5 font-medium">Aud</th>
+                <th className="text-center px-3 py-2.5 font-medium">Col</th>
+                <th className="text-center px-3 py-2.5 font-medium">Shp</th>
                 <th className="text-center px-3 py-2.5 font-medium">Overall</th>
               </tr>
               </thead>
@@ -93,9 +98,12 @@ export default function StatsPage() {
                     <td className="px-4 py-2.5 text-xs" style={{ color: 'var(--text-dim)' }}>
                       {new Date(s.createdAt).toLocaleDateString()}
                     </td>
+                    <td className="px-3 py-2.5 text-center text-xs capitalize" style={{ color: 'var(--text-secondary)' }}>{s.mode ?? 'dual'}</td>
                     <td className="px-3 py-2.5 text-center" style={{ color: 'var(--accent)' }}>{s.nLevel}</td>
                     <td className="px-3 py-2.5 text-center" style={{ color: scoreColor(s.positionScore) }}>{s.positionScore}%</td>
                     <td className="px-3 py-2.5 text-center" style={{ color: scoreColor(s.audioScore) }}>{s.audioScore}%</td>
+                    <td className="px-3 py-2.5 text-center" style={{ color: (s.mode ?? 'dual') !== 'dual' ? scoreColor(s.colorScore) : 'var(--text-dimmer)' }}>{(s.mode ?? 'dual') !== 'dual' ? `${s.colorScore}%` : '—'}</td>
+                    <td className="px-3 py-2.5 text-center" style={{ color: (s.mode ?? 'dual') === 'quad' ? scoreColor(s.shapeScore) : 'var(--text-dimmer)' }}>{(s.mode ?? 'dual') === 'quad' ? `${s.shapeScore}%` : '—'}</td>
                     <td className="px-3 py-2.5 text-center font-medium" style={{ color: scoreColor(s.overallScore) }}>{s.overallScore}%</td>
                   </tr>
               ))}

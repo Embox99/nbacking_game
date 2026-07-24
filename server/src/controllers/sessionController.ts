@@ -5,16 +5,20 @@ import { AuthRequest } from '../middleware/auth';
 export const saveSession = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const {
-      nLevel, totalTrials, positionScore, audioScore, overallScore,
+      mode, nLevel, totalTrials, positionScore, audioScore, colorScore, shapeScore, overallScore,
       positionHits, positionMisses, positionFalseAlarms,
-      audioHits, audioMisses, audioFalseAlarms, durationSeconds,
+      audioHits, audioMisses, audioFalseAlarms,
+      colorHits, colorMisses, colorFalseAlarms,
+      shapeHits, shapeMisses, shapeFalseAlarms, durationSeconds,
     } = req.body;
 
     const session = await Session.create({
       userId: req.userId,
-      nLevel, totalTrials, positionScore, audioScore, overallScore,
+      mode, nLevel, totalTrials, positionScore, audioScore, colorScore, shapeScore, overallScore,
       positionHits, positionMisses, positionFalseAlarms,
-      audioHits, audioMisses, audioFalseAlarms, durationSeconds,
+      audioHits, audioMisses, audioFalseAlarms,
+      colorHits, colorMisses, colorFalseAlarms,
+      shapeHits, shapeMisses, shapeFalseAlarms, durationSeconds,
     });
     res.status(201).json({ session });
   } catch (err) {
