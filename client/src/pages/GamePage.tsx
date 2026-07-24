@@ -32,12 +32,12 @@ function SessionStatsPanel({
     colScore: { hits: number; misses: number; falseAlarms: number; possible: number };
     shpScore: { hits: number; misses: number; falseAlarms: number; possible: number };
 }) {
-    const Row = ({ label, val, sub }: { label: string; val?: number; sub?: boolean }) => (
+    const Row = ({ label, val, sub }: { label: string; val?: number | string; sub?: boolean }) => (
         <div className={`flex justify-between items-center ${sub ? 'pl-3' : ''}`}>
             <span className="text-xs" style={{ color: sub ? 'var(--text-dimmer)' : 'var(--text-secondary)' }}>{label}</span>
             {val !== undefined && (
                 <span className={sub ? 'text-xs' : 'text-sm font-medium'} style={{ color: 'var(--text-primary)' }}>
-          {sub ? val : <ScoreColor val={val}>{val}%</ScoreColor>}
+          {typeof val === 'number' && !sub ? <ScoreColor val={val}>{val}%</ScoreColor> : val}
         </span>
             )}
         </div>
@@ -64,7 +64,7 @@ function SessionStatsPanel({
                     <div key={label} className="flex flex-col gap-1">
                         {i > 0 && <Div />}
                         <Row label={label} val={pct} />
-                        <Row label="hits" val={`${score.hits}/${score.possible}` as unknown as number} sub />
+                        <Row label="hits" val={`${score.hits}/${score.possible}`} sub />
                         <Row label="misses" val={score.misses} sub />
                         <Row label="false alarms" val={score.falseAlarms} sub />
                     </div>
