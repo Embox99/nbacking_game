@@ -107,6 +107,9 @@ export function useGame(
   const shpScoreRef = useRef<GameScore>(emptyScore());
   const historyRef = useRef<TrialResult[]>([]);
 
+  // Always points at the latest finishGame so runTrial never calls a stale closure
+  const finishGameRef = useRef<() => void>(() => {});
+
   const speak = useCallback((letter: string) => {
     playLetter(letter, voicePack);
   }, [voicePack]);
@@ -181,7 +184,7 @@ export function useGame(
       }
 
       const next = idx + 1;
-      if (next >= sequenceRef.current.length) finishGame();
+      if (next >= sequenceRef.current.length) finishGameRef.current();
       else timerRef.current = setTimeout(() => runTrial(next), INTER_TRIAL_MS);
     }, TRIAL_MS);
   }, [nLevel, mode, speak, flash]);
@@ -213,6 +216,8 @@ export function useGame(
     setFinalPayload(payload);
     if (saveResult) saveSession(payload).catch(console.error);
   }, [clear, nLevel, totalTrials, mode, saveResult]);
+
+  useEffect(() => { finishGameRef.current = finishGame; }, [finishGame]);
 
   const startGame = useCallback(() => {
     clear();
