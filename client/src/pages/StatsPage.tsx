@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { getStats, getSessions } from '../api/sessions';
 import { Stats, Session } from '../types';
+import TrendChart from '../components/TrendChart';
 
 const scoreColor = (v: number) =>
     v >= 75 ? '#34d399' : v >= 55 ? '#fbbf24' : '#f87171';
@@ -62,6 +63,8 @@ export default function StatsPage() {
               </div>
           ))}
         </div>
+
+        <TrendChart data={stats.recentTrend} />
 
         <div>
           <h2 className="text-xs uppercase tracking-widest mb-4" style={{ color: 'var(--text-dim)' }}>
