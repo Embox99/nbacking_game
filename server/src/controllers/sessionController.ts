@@ -16,7 +16,8 @@ const isCount = (v: unknown, max: number): v is number =>
 // Mirrors the client formula: hits / (hits + misses + falseAlarms).
 const modalityScore = (hits: number, misses: number, falseAlarms: number): number => {
   const denom = hits + misses + falseAlarms;
-  return denom === 0 ? 0 : Math.round((hits / denom) * 100);
+  // No matches to catch and no false alarms = perfect abstention, not a zero.
+  return denom === 0 ? 100 : Math.round((hits / denom) * 100);
 };
 
 export const saveSession = async (req: AuthRequest, res: Response): Promise<void> => {

@@ -44,7 +44,8 @@ function emptyScore(): GameScore {
 
 function pct(score: GameScore): number {
   const denom = score.possible + score.falseAlarms;
-  if (denom === 0) return 0;
+  // No matches to catch and no false alarms = perfect abstention, not a zero.
+  if (denom === 0) return 100;
   return Math.round((score.hits / denom) * 100);
 }
 
