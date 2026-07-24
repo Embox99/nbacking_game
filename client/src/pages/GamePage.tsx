@@ -106,6 +106,9 @@ export default function GamePage() {
 
     useEffect(() => {
         const handler = (e: KeyboardEvent) => {
+            // Ignore game hotkeys while typing in a form control (e.g. settings selects)
+            const el = e.target as HTMLElement | null;
+            if (el && (el.tagName === 'SELECT' || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) return;
             const r = refs.current;
             if (e.code === 'KeyA') r.respondPos();
             if (e.code === 'KeyL') r.respondAud();

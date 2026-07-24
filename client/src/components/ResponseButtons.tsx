@@ -31,8 +31,20 @@ function RespBtn({
             ? { background: '#7f1d1d', borderColor: '#ef4444', color: '#fca5a5' }
             : { borderColor: baseColor };
 
+    // Non-color cue so correct/wrong is distinguishable without relying on hue
+    const mark = flash === 'correct' ? '✓' : flash === 'wrong' ? '✗' : '';
+    const ariaLabel = `${label} match, key ${hotkey}` +
+        (flash === 'correct' ? ' — correct' : flash === 'wrong' ? ' — false alarm' : '');
+
     return (
-        <button onClick={onClick} disabled={disabled} className="btn-outline" style={style}>
+        <button
+            onClick={onClick}
+            disabled={disabled}
+            className="btn-outline"
+            style={style}
+            aria-label={ariaLabel}
+        >
+            {mark && <span className="mr-1" aria-hidden="true">{mark}</span>}
             <span style={{ color: flash ? 'inherit' : undefined }}>{label}</span>
             <span className="text-xs ml-1.5" style={{ opacity: 0.5 }}>[{hotkey}]</span>
         </button>
