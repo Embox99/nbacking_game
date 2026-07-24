@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import jwt, { SignOptions } from 'jsonwebtoken';
 import User from '../models/User';
 import { config } from '../config';
+import { validateRegister } from '../utils/validation';
 
 const signToken = (userId: string) =>
   jwt.sign({ userId }, config.jwtSecret, {
@@ -11,8 +12,9 @@ const signToken = (userId: string) =>
 export const register = async (req: Request, res: Response): Promise<void> => {
   try {
     const { username, email, password } = req.body;
-    if (!username || !email || !password) {
-      res.status(400).json({ message: 'All fields are required' });
+    const validationError = validateRegister(username, email, password);
+    if (validationError) {
+      res.status(400).json({ message: validationError });
       return;
     }
     const existing = await User.findOne({ $or: [{ email }, { username }] });
