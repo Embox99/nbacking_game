@@ -1,24 +1,7 @@
 import { Response } from 'express';
 import Session from '../models/Session';
 import { AuthRequest } from '../middleware/auth';
-
-const MODES = ['dual', 'triple', 'quad'] as const;
-type Mode = typeof MODES[number];
-
-// Number of scored modalities per mode
-const MODE_MODALITIES: Record<Mode, number> = { dual: 2, triple: 3, quad: 4 };
-
-// Non-negative integer within an inclusive upper bound
-const isCount = (v: unknown, max: number): v is number =>
-  typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= max;
-
-// Score derived from raw counters, so the client cannot inflate it.
-// Mirrors the client formula: hits / (hits + misses + falseAlarms).
-const modalityScore = (hits: number, misses: number, falseAlarms: number): number => {
-  const denom = hits + misses + falseAlarms;
-  // No matches to catch and no false alarms = perfect abstention, not a zero.
-  return denom === 0 ? 100 : Math.round((hits / denom) * 100);
-};
+import { isMode, isCount, modalityScore, overallScore } from '../utils/scoring';
 
 export const saveSession = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
@@ -30,7 +13,7 @@ export const saveSession = async (req: AuthRequest, res: Response): Promise<void
       shapeHits, shapeMisses, shapeFalseAlarms,
     } = req.body;
 
-    if (!MODES.includes(mode)) {
+    if (!isMode(mode)) {
       res.status(400).json({ message: 'Invalid mode' });
       return;
     }
@@ -63,14 +46,12 @@ export const saveSession = async (req: AuthRequest, res: Response): Promise<void
     const audioScore = modalityScore(audioHits, audioMisses, audioFalseAlarms);
     const colorScore = mode !== 'dual' ? modalityScore(colorHits, colorMisses, colorFalseAlarms) : 0;
     const shapeScore = mode === 'quad' ? modalityScore(shapeHits, shapeMisses, shapeFalseAlarms) : 0;
-    const overallScore = Math.round(
-      (positionScore + audioScore + colorScore + shapeScore) / MODE_MODALITIES[mode as Mode]
-    );
+    const overall = overallScore(mode, positionScore, audioScore, colorScore, shapeScore);
 
     const session = await Session.create({
       userId: req.userId,
       mode, nLevel, totalTrials, durationSeconds,
-      positionScore, audioScore, colorScore, shapeScore, overallScore,
+      positionScore, audioScore, colorScore, shapeScore, overallScore: overall,
       positionHits, positionMisses, positionFalseAlarms,
       audioHits, audioMisses, audioFalseAlarms,
       colorHits, colorMisses, colorFalseAlarms,
