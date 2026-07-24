@@ -130,6 +130,14 @@ export default function GamePage() {
     const isCountdown = phase === 'countdown';
     const isActive    = isPlaying || isCountdown;
 
+    // Warn before leaving/refreshing while a session is in progress
+    useEffect(() => {
+        if (!isActive) return;
+        const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
+        window.addEventListener('beforeunload', warn);
+        return () => window.removeEventListener('beforeunload', warn);
+    }, [isActive]);
+
     const keysHint = [
         ['A', 'Position match'],
         ['L', 'Audio match'],
