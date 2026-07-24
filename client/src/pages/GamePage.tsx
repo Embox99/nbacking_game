@@ -94,7 +94,7 @@ export default function GamePage() {
     const {
         phase, activeCell, activeLetter, activeColor, activeShape,
         history, posScore, audScore, colScore, shpScore,
-        flashPos, flashAud, countdown, progress, canRespond,
+        flashPos, flashAud, flashCell, countdown, progress, canRespond,
         posFlashBtn, audFlashBtn, colFlashBtn, shpFlashBtn,
         startGame, stopGame, respondPos, respondAud, respondCol, respondShp,
         posPercent, audPercent, colPercent, shpPercent, overallPercent,
@@ -248,6 +248,7 @@ export default function GamePage() {
                 activeColor={activeColor}
                 activeShape={activeShape}
                 flashPos={flashPos}
+                flashCell={flashCell}
                 mode={mode}
             />
             <LetterDisplay letter={isActive ? activeLetter : ''} flash={null} />

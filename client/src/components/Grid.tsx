@@ -5,6 +5,7 @@ interface GridProps {
     activeColor: number;
     activeShape: number;
     flashPos: 'correct' | 'wrong' | null;
+    flashCell: number | null;
     mode: 'dual' | 'triple' | 'quad';
 }
 
@@ -38,7 +39,7 @@ function ShapeIcon({ shape, color }: { shape: Shape; color: string }) {
     }
 }
 
-export default function Grid({ activeCell, activeColor, activeShape, flashPos, mode }: GridProps) {
+export default function Grid({ activeCell, activeColor, activeShape, flashPos, flashCell, mode }: GridProps) {
     const showColor  = mode === 'triple' || mode === 'quad';
     const showShape  = mode === 'quad';
 
@@ -49,15 +50,17 @@ export default function Grid({ activeCell, activeColor, activeShape, flashPos, m
         >
             {Array.from({ length: 9 }, (_, i) => {
                 const isActive = i === activeCell;
+                const isFlashCell = i === flashCell && flashPos !== null;
                 const cellColor = isActive && showColor ? COLORS[activeColor] : undefined;
 
                 let border = '1px solid var(--border)';
                 let bg = 'var(--cell-bg)';
 
-                if (isActive) {
+                if (isFlashCell) {
                     if (flashPos === 'correct') { bg = '#065f46'; border = '1px solid #10b981'; }
-                    else if (flashPos === 'wrong') { bg = '#7f1d1d'; border = '1px solid #ef4444'; }
-                    else if (cellColor) { bg = cellColor + '33'; border = `1px solid ${cellColor}`; }
+                    else { bg = '#7f1d1d'; border = '1px solid #ef4444'; }
+                } else if (isActive) {
+                    if (cellColor) { bg = cellColor + '33'; border = `1px solid ${cellColor}`; }
                     else { bg = 'var(--cell-active-bg)'; border = '1px solid var(--cell-active-br)'; }
                 }
 
@@ -67,10 +70,15 @@ export default function Grid({ activeCell, activeColor, activeShape, flashPos, m
                         className="cell flex items-center justify-center"
                         style={{ background: bg, border }}
                     >
-                        {isActive && showShape && (
+                        {isFlashCell && (
+                            <span aria-hidden="true" style={{ color: '#fff', fontSize: 18, fontWeight: 600 }}>
+                                {flashPos === 'correct' ? '✓' : '✗'}
+                            </span>
+                        )}
+                        {!isFlashCell && isActive && showShape && (
                             <ShapeIcon shape={SHAPES[activeShape]} color={cellColor || COLORS[activeColor]} />
                         )}
-                        {isActive && showColor && !showShape && cellColor && (
+                        {!isFlashCell && isActive && showColor && !showShape && cellColor && (
                             <div style={{ width: 20, height: 20, borderRadius: '50%', background: cellColor, opacity: 0.9 }} />
                         )}
                     </div>

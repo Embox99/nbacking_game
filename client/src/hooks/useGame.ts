@@ -86,6 +86,7 @@ export function useGame(
   const [colScore, setColScore] = useState<GameScore>(emptyScore());
   const [shpScore, setShpScore] = useState<GameScore>(emptyScore());
   const [flashPos, setFlashPos] = useState<'correct' | 'wrong' | null>(null);
+  const [flashCell, setFlashCell] = useState<number | null>(null);
   const [flashAud, setFlashAud] = useState<'correct' | 'wrong' | null>(null);
   const [flashCol, setFlashCol] = useState<'correct' | 'wrong' | null>(null);
   const [flashShp, setFlashShp] = useState<'correct' | 'wrong' | null>(null);
@@ -152,6 +153,11 @@ export function useGame(
         audScoreRef.current = as; setAudScore({ ...as });
         flash(setFlashPos, posResult);
         flash(setFlashAud, audResult);
+        // Highlight the just-shown cell at scoring time (it is no longer "active" by now)
+        if (posResult === 'correct' || posResult === 'false-alarm') {
+          setFlashCell(cur.pos);
+          setTimeout(() => setFlashCell(null), 350);
+        }
 
         let colResult: TrialResult['posResult'] = null;
         let shpResult: TrialResult['posResult'] = null;
@@ -219,6 +225,7 @@ export function useGame(
     setHistory([]); setFinalPayload(null);
     setActiveCell(null); setActiveLetter('');
     setFlashPos(null); setFlashAud(null); setFlashCol(null); setFlashShp(null);
+    setFlashCell(null);
     setCountdown(3);
     setPhase('countdown');
   }, [clear, nLevel, totalTrials, voicePack]);
@@ -278,6 +285,7 @@ export function useGame(
     setPosScore(emptyScore()); setAudScore(emptyScore());
     setColScore(emptyScore()); setShpScore(emptyScore());
     setHistory([]); setFinalPayload(null);
+    setFlashCell(null);
     setPosFlashBtn(null); setAudFlashBtn(null);
     setColFlashBtn(null); setShpFlashBtn(null);
     posScoreRef.current = emptyScore(); audScoreRef.current = emptyScore();
@@ -295,7 +303,7 @@ export function useGame(
   return {
     phase, activeCell, activeLetter, activeColor, activeShape,
     history, posScore, audScore, colScore, shpScore,
-    flashPos, flashAud, flashCol, flashShp, countdown,
+    flashPos, flashAud, flashCol, flashShp, flashCell, countdown,
     finalPayload, progress, canRespond,
     posFlashBtn, audFlashBtn, colFlashBtn, shpFlashBtn,
     startGame, stopGame, respondPos, respondAud, respondCol, respondShp,
