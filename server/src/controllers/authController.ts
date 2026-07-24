@@ -1,11 +1,12 @@
 import { Request, Response } from 'express';
-import jwt from 'jsonwebtoken';
+import jwt, { SignOptions } from 'jsonwebtoken';
 import User from '../models/User';
+import { config } from '../config';
 
 const signToken = (userId: string) =>
-  jwt.sign({ userId }, process.env.JWT_SECRET || 'secret', {
-    expiresIn: process.env.JWT_EXPIRES_IN || '7d',
-  });
+  jwt.sign({ userId }, config.jwtSecret, {
+    expiresIn: config.jwtExpiresIn,
+  } as SignOptions);
 
 export const register = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -23,7 +24,13 @@ export const register = async (req: Request, res: Response): Promise<void> => {
     const token = signToken(String(user._id));
     res.status(201).json({ token, user: { id: user._id, username: user.username, email: user.email } });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err });
+    // Duplicate key from the unique index (race between check and create)
+    if (err && typeof err === 'object' && (err as { code?: number }).code === 11000) {
+      res.status(409).json({ message: 'Username or email already in use' });
+      return;
+    }
+    console.error('register error:', err);
+    res.status(500).json({ message: 'Server error' });
   }
 };
 
@@ -42,7 +49,8 @@ export const login = async (req: Request, res: Response): Promise<void> => {
     const token = signToken(String(user._id));
     res.json({ token, user: { id: user._id, username: user.username, email: user.email } });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err });
+    console.error('login error:', err);
+    res.status(500).json({ message: 'Server error' });
   }
 };
 
@@ -52,6 +60,7 @@ export const getMe = async (req: Request & { userId?: string }, res: Response): 
     if (!user) { res.status(404).json({ message: 'User not found' }); return; }
     res.json({ user: { id: user._id, username: user.username, email: user.email } });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err });
+    console.error('getMe error:', err);
+    res.status(500).json({ message: 'Server error' });
   }
 };
